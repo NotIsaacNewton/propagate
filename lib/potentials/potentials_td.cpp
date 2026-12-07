@@ -6,6 +6,7 @@
 #include "potentials.h"
 #include <cmath>
 #include <string>
+#include <memoery>
 
 // well + wave
 std::function<double(double, double)> electricBarrier(double start_pos, double end_pos,

@@ -5,6 +5,7 @@
 #include "potentials_td_cc.h"
 #include <string>
 #include <cmath>
+#include <memory>
 
 // harmonic oscillator coupled to decaying exponential by constant
 double SHO(const double x) {
