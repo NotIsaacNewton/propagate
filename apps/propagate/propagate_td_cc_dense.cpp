@@ -18,12 +18,13 @@
 // applies potential operator using dense hermitian matrix diagonalization ZHEEVR routine from LAPACK
 void applyPotentialOperatorDense(const inputs& in, const int tick,
     const std::function<hermitian_matrix(double,double)>& potential, const std::vector<fftw_complex*>& psi,
-    const bool save, std::vector<double>& eigenvalues,
-    std::vector<lapack_complex_double>& eigenvectors, std::vector<lapack_int>& isuppz,
-    std::vector<std::complex<double>>& psi_vec) {
+    const bool save, std::vector<std::vector<double>>& eigenvalues,
+    std::vector<std::vector<lapack_complex_double>>& eigenvectors, std::vector<std::vector<lapack_int>>& isuppz) {
     // parallel over the spatial grid
-    #pragma omp parallel default(none) shared(in, tick, potential, psi, save, eigenvalues, eigenvectors, isuppz, psi_vec)
+    #pragma omp parallel default(none) shared(in, tick, potential, psi, save, eigenvalues, eigenvectors, isuppz)
     {
+        // scratch for intermediate wavefunction
+        std::vector<std::complex<double>> psi_vec(in.channels);
         // scratch for coefficients
         std::vector<std::complex<double>> coeff(in.channels);
         #pragma omp for
@@ -36,7 +37,7 @@ void applyPotentialOperatorDense(const inputs& in, const int tick,
                 }
             }
             // call ZHEEVR
-            save ? diagonalizeHermitianMatrix(H, eigenvalues, eigenvectors, isuppz) : void();
+            save ? diagonalizeHermitianMatrix(H, eigenvalues[i], eigenvectors[i], isuppz[i]) : void();
             // apply e^{-i * eigenvalue * dt/2} in eigenbasis
             // project psi onto eigenvectors
             for (int c = 0; c < in.channels; c++) {
@@ -45,10 +46,10 @@ void applyPotentialOperatorDense(const inputs& in, const int tick,
             // phases for transform
             std::vector<double> phases(in.channels);
             for (int k = 0; k < in.channels; k++) {
-                phases[k] = -eigenvalues[k] * in.dt / 2.0;
+                phases[k] = -eigenvalues[i][k] * in.dt / 2.0;
             }
             // apply transformation in eigenbasis
-            eigenbasisTransform(in.channels, eigenvectors, phases, psi_vec, coeff);
+            eigenbasisTransform(in.channels, eigenvectors[i], phases, psi_vec, coeff);
             // write to psi
             for (int c = 0; c < in.channels; c++) {
                 psi[c][i][0] = psi_vec[c].real();
@@ -62,11 +63,11 @@ void applyPotentialOperatorDense(const inputs& in, const int tick,
 void propTickDense(const int& tick, const inputs& in, const std::vector<fftw_complex*>& psi,
     const std::function<hermitian_matrix(double,double)>& potential, const fftw_complex* T,
     const std::vector<fftw_plan>& fft, const std::vector<fftw_plan>& ifft, const double scale,
-    std::vector<double>& eigenvalues, std::vector<lapack_complex_double>& eigenvectors,
-    std::vector<lapack_int>& isuppz, std::vector<std::complex<double>>& psi_vec) {
+    std::vector<std::vector<double>>& eigenvalues, std::vector<std::vector<lapack_complex_double>>& eigenvectors,
+    std::vector<std::vector<lapack_int>>& isuppz) {
     // apply potential operators
     applyPotentialOperatorDense(in, tick, potential, psi, true,
-        eigenvalues, eigenvectors, isuppz, psi_vec);
+        eigenvalues, eigenvectors, isuppz);
     // execute fft
     fftExecuteCC(in.space_grid, in.channels, psi, fft);
     // apply kinetic energy operator
@@ -77,7 +78,7 @@ void propTickDense(const int& tick, const inputs& in, const std::vector<fftw_com
     fftwNormCC(in, scale, psi);
     // apply potential operators
     applyPotentialOperatorDense(in, tick, potential, psi, false,
-        eigenvalues, eigenvectors, isuppz, psi_vec);
+        eigenvalues, eigenvectors, isuppz);
 }
 
 // propagates wavefunction based on general values
@@ -114,10 +115,9 @@ void propagateTDCCDense(const inputs& in, const std::string& data) {
     // scale for normalizing fft result
     const double scale = 1.0 / in.space_grid;
     // allocate eigenvalue and eigenvector arrays + other LAPACK necessities for diagonalization
-    std::vector<double> eigenvalues(in.channels);
-    std::vector<lapack_complex_double> eigenvectors(in.channels * in.channels);
-    std::vector<lapack_int> isuppz(2 * in.channels);
-    std::vector<std::complex<double>> psi_vec(in.channels);
+    std::vector eigenvalues(in.space_grid, std::vector<double>(in.channels));
+    std::vector eigenvectors(in.space_grid, std::vector<lapack_complex_double>(in.channels * in.channels));
+    std::vector isuppz(in.space_grid, std::vector<lapack_int>(2 * in.channels));
     // open output file and buffer
     auto [wf, buffer] = openWFOutputFile(in, data);
     // norm psi (often slightly off norm) and check norm
@@ -137,7 +137,7 @@ void propagateTDCCDense(const inputs& in, const std::string& data) {
         writeOutputCC(psi, t, in, buffer);
         // propagate for one tick
         propTickDense(t, in, psi, potential, T, fft, ifft, scale,
-            eigenvalues, eigenvectors, isuppz, psi_vec);
+            eigenvalues, eigenvectors, isuppz);
     }
     // save buffer to output file and close the file
     wf.write(reinterpret_cast<const char*>(buffer.data()),

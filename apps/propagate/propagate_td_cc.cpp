@@ -193,10 +193,10 @@ void writeOutputCC(const std::vector<fftw_complex*>& psi, const int t, const inp
 void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in) {
     std::vector<double> PEY(in.continuum_channels);
     double total_PEY = 0;
-    for (int c = in.bound_channels; c < in.continuum_channels; c++) {
+    for (int c = 0; c < in.continuum_channels; c++) {
         for (int r = 0; r < in.residual_channels; r++) {
             PEY[c-in.bound_channels] += norm(in.space_grid, in.dx,
-                psi[in.bound_channels + r*in.continuum_channels + c - 1])/in.dE;
+                psi[in.bound_channels + r*in.continuum_channels + c])/in.dE;
         }
         total_PEY += PEY[c-in.bound_channels]*in.dE;
     }
