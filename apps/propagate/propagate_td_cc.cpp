@@ -170,7 +170,7 @@ std::vector<std::unique_ptr<fftw_complex, void(*)(void*)>> getWavepacketCC(const
     const auto psi = fftw_alloc_complex(in.space_grid);
     fftw_complex_array_from_file(data + "/" + in.input_psi_file + ".dat", psi, in.space_grid);
     psip.emplace_back(psi, fftw_free);
-    for (int c = 1; c < in.bound_channels + in.residual_channels*in.continuum_channels; c++) {
+    for (int c = 1; c < in.channels; c++) {
         const auto psic = fftw_alloc_complex(in.space_grid);
         #pragma omp parallel for default(none) shared(in, psic)
         for (int i = 0; i < in.space_grid; i++) {
@@ -191,14 +191,16 @@ void writeOutputCC(const std::vector<fftw_complex*>& psi, const int t, const inp
 
 // calculate and save PEY to file
 void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in) {
-    std::vector<double> PEY(in.residual_channels*in.continuum_channels);
+    std::vector<double> PEY(in.continuum_channels);
     double total_PEY = 0;
-    for (int c = in.bound_channels; c < in.channels; c++) {
-        PEY[c-in.bound_channels] = norm(in.space_grid, in.dx, psi[c])/in.dE;
+    for (int c = in.bound_channels; c < in.continuum_channels; c++) {
+        for (int r = 0; r < in.residual_channels; r++) {
+            PEY[c-in.bound_channels] += norm(in.space_grid, in.dx,
+                psi[in.bound_channels + r*in.continuum_channels + c - 1])/in.dE;
+        }
         total_PEY += PEY[c-in.bound_channels]*in.dE;
     }
-    writeArray1D(in.min_energy, in.dE, in.residual_channels*in.continuum_channels,
-        "data/PEY.dat", PEY);
+    writeArray1D(in.min_energy, in.dE, in.continuum_channels, "data/PEY.dat", PEY);
     spacer(RESET);
     std::print("{}——> PEY saved! Total yield is {}{}{}\n", GRAY, YELLOW, total_PEY, RESET);
 }
