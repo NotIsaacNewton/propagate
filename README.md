@@ -1,5 +1,5 @@
 # <u>propagate</u>
-1D TDSE close-coupling Strang split-operator FFT wavepacket propagation program. Used for dynamical quantum calculations. A variety of different propagation options are included.
+1D TDSE close-coupling Strang split-operator FFT wavepacket propagation program, used for dynamical quantum calculations. A small variety of propagation options is included.
 
 ---
 ### Details
