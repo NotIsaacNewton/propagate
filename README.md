@@ -25,6 +25,7 @@ To configure build on HPC (Intel-based supercomputers), try
 
 ```bash
 cmake -B build -DBUILD_HPC=ON
+cd build
 make -j8
 ```
 *NOTE: It is highly likely that the above fails. Make sure necessary dependencies are loaded and exposed in your $PATH. The above has been tested with GCC 14.2.0. You may need to edit some directories in CMakeLists.txt.*
