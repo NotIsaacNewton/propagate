@@ -179,7 +179,7 @@ inputs::inputs(const std::string& file) {
     if (read.is_open()) {
         std::string strings[8];
         double doubles[13];
-        int ints[8];
+        int ints[9];
         std::string line;
         int n = 0;
         while (std::getline(read, line)) {
@@ -205,6 +205,7 @@ inputs::inputs(const std::string& file) {
             bound_channels = ints[5],
             residual_channels = ints[6],
             continuum_channels = ints[7],
+            continuum_channels_coarse = ints[8],
             initial_pos = doubles[0],
             final_pos = doubles[1],
             space_grid = ints[0],

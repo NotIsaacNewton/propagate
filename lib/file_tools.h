@@ -58,6 +58,7 @@ struct inputs {
     int residual_channels;
     int continuum_channels;
     int channels;
+    int continuum_channels_coarse;
     // space data
     double initial_pos;
     double final_pos;

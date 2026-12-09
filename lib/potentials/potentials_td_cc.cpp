@@ -81,7 +81,7 @@ void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
     std::vector temp(in.residual_channels, std::vector<std::complex<double>>(in.continuum_channels));
     for (int c = 0; c < in.residual_channels; c++) {
         readComplexArray1D(in.pot_read_from_file + "_0_" + std::to_string(c+1) + ".dat",
-            temp[c], in.continuum_channels);
+            temp[c], in.continuum_channels_coarse);
     }
     for (int c = 0; c < in.residual_channels; c++) {
         for (int cont = 0; cont < in.continuum_channels; cont++) {
