@@ -1,13 +1,13 @@
 # <u>propagate</u>
-1D TDSE FFT wavepacket propagation and imaginary time propagation for finding ground states.
+1D TDSE close-coupling Strang split-operator FFT wavepacket propagation program. Used for dynamical quantum calculations. A variety of different propagation options are included.
 
 ---
 ### Details
 **Language:** C++23
 
-**Machine requirements:** ARM64 or Intel x86_64 (use $ cmake -B build -DBUILD_INTEL=ON). RAM usage varies with run settings.
+**Machine requirements:** ARM64 or Intel x86_64 (see build details below). RAM usage varies with run settings, and the programs use standard OpenMP threads wherever possible.
 
-**External dependencies:** ArmPL or imkl (specifically for fftw). 
+**External dependencies:** ArmPL or imkl. These include FFTW, LAPACK, and BLAS routines used by the programs. 
 
 **Compiler used and version:** gcc (Apple clang version 17.0.0 (clang-1700.0.13.5)) or g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 
@@ -21,11 +21,13 @@ cmake --build build
 ```
 *NOTE: OpenMP flags may need to be changed*
 
-Static linking may be needed to compile on some systems (like HPCs). For example,
+To configure build on HPC (Intel-based supercomputers), try
 
 ```bash
-g++-14 -static -std=c++23 propagate_td.cpp propagate.cpp filetools.cpp fftw_complex_tools.cpp console_tools.cpp -o propagate_td -lfftw3 -lm
+cmake -B build -DBUILD_HPC=ON
+make -j8
 ```
+*NOTE: It is highly likely that the above fails. Make sure necessary dependencies are loaded and exposed in your $PATH. The above has been tested with GCC 14.2.0. You may need to edit some directories in CMakeLists.txt.*
 
 For ARM64 processors,
 
