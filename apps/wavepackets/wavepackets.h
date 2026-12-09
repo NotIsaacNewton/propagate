@@ -8,6 +8,7 @@
 #include <functional>
 #include "file_tools.h"
 #include "fftw3.h"
+#include "interpolate_1d.h"
 
 // Gaussian wave-packet
 // Gaussian
@@ -29,8 +30,23 @@ std::function<void(double, fftw_complex)> test();
 // utility function for filling intially-empty channels
 std::function<void(double, fftw_complex)> zeroState();
 
+// utility (possibly temporary) struct so potential functions can own their interpolation data
+struct interpolationData {
+    std::vector<double> grid;
+    std::vector<double> ground;
+    spline_interp interpolator;
+
+    interpolationData(std::vector<double> x, std::vector<double> y)
+        : grid(std::move(x)),
+          ground(std::move(y)),
+          interpolator(grid, ground) {}
+};
+
 // read function from file of raw doubles
 std::function<void(double, fftw_complex)> psiFromFile(const inputs& in);
+
+// diagonalizes in potential and returns ground state wavefunction
+std::function<void(double, fftw_complex)> diagonalizeState(const inputs& in, double mass);
 
 // map of options
 std::function<void(double, fftw_complex)> buildWavepacket(const inputs& in);

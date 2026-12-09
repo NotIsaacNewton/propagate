@@ -4,7 +4,7 @@ potential.dat          // potential file
 TDCCDense        // run type
 coupledsho        // type of potential
 eg_pot_coarse.dat    // input potential
-shoground         // type of wavepacket
+ground         // type of wavepacket
 eg_molpro_output.dat     // input wavepacket
 -200     // initial position
 200       // final position
