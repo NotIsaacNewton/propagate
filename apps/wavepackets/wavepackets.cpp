@@ -152,7 +152,7 @@ std::function<void(double, fftw_complex)> buildWavepacket(const inputs& in) {
         {"shoexcited",  [] { return shoExcited(); }},
         {"test",        [] { return test(); }},
         {"file",      [in] { return psiFromFile(in); }},
-        {"ground",    [in] { return diagonalizeState(in, 1.0); }},
+        {"ground",    [in] { return diagonalizeState(in, 918.576); }},
     };
     return wavepackets.at(in.wavepacket_type)();
 }

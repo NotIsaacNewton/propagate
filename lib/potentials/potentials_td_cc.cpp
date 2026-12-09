@@ -80,12 +80,29 @@ std::vector<spline_interp> potentials_from_file::interpPotentials(const inputs& 
 void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
     std::vector temp(in.residual_channels, std::vector<std::complex<double>>(in.continuum_channels));
     for (int c = 0; c < in.residual_channels; c++) {
-        readComplexArray1D(in.pot_read_from_file + "_0_" + std::to_string(c+1) + ".dat",
+        readComplexArray1D(in.pot_read_from_file + "_0_" + std::to_string(c+in.bound_channels) + ".dat",
             temp[c], in.continuum_channels_coarse);
     }
-    for (int c = 0; c < in.residual_channels; c++) {
-        for (int cont = 0; cont < in.continuum_channels; cont++) {
-            coup(0,in.bound_channels+c*in.continuum_channels+cont) = temp[c][cont];
+    const double dE_coarse = (in.max_energy - in.min_energy)/(in.continuum_channels_coarse-1);
+    std::vector<double> grid(in.continuum_channels_coarse);
+    buildGrid(in, grid, dE_coarse);
+    std::vector temp_real(in.residual_channels, std::vector<double>(in.continuum_channels_coarse));
+    std::vector temp_imag(in.residual_channels, std::vector<double>(in.continuum_channels_coarse));
+    std::vector<spline_interp> interps;
+    interps.reserve(2*in.residual_channels);
+    for (int r = 0; r < in.residual_channels; r++) {
+        for (int c = 0; c < in.continuum_channels_coarse; c++) {
+            temp_real[r][c] = temp[r][c].real();
+            temp_imag[r][c] = temp[r][c].imag();
+        }
+        interps.emplace_back(std::span{grid}, std::span{temp_real[r]});
+        interps.emplace_back(std::span{grid}, std::span{temp_imag[r]});
+    }
+    for (int r = 0; r < in.residual_channels; r++) {
+        for (int c = 0; c < in.continuum_channels; c++) {
+            coup(0,in.bound_channels+r*in.continuum_channels+c) =
+            {interps[2*r].interp_threaded(in.min_energy + c*in.dE),
+                interps[2*r+1].interp_threaded(in.min_energy + c*in.dE)};
         }
     }
 }
