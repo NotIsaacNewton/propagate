@@ -8,6 +8,7 @@
 #include <cmath>
 #include <map>
 #include <unordered_map>
+#include <memory>
 #include "wavepackets.h"
 #include "file_tools.h"
 #include "interpolate_1d.h"
