@@ -3,7 +3,8 @@
 //
 
 #include "matrix_tools.h"
-#include <ostream>
+#include <format>
+#include <stdexcept>
 #include <print>
 
 // diagonalizes a hermitian matrix H
@@ -20,6 +21,10 @@ void diagonalizeHermitianMatrix(const hermitian_matrix& H, std::vector<double>& 
         }
     }
     lapack_int m = 0;
+    // NOTE: temp debug check
+    if (LAPACKE_zhe_nancheck(LAPACK_COL_MAJOR, 'U', H.N, A.data(), H.N)) {
+        std::print("Packed matrix A contains NaN values.\n");
+    }
     // call ZHEEVR
     const lapack_int info = LAPACKE_zheevr(
         LAPACK_COL_MAJOR,           // storage order
@@ -39,7 +44,9 @@ void diagonalizeHermitianMatrix(const hermitian_matrix& H, std::vector<double>& 
         isuppz.data()
     );
     if (info != 0) {
-        std::print("ZHEEVR failed with info={}\n", info);
+        throw std::runtime_error(
+            std::format("ZHEEVR failed with info={}", info)
+        );
     }
 }
 
