@@ -197,7 +197,7 @@ void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in) {
         for (int r = 0; r < in.residual_channels; r++) {
             PEY[c] += norm(in.space_grid, in.dx, psi[in.bound_channels + r*in.continuum_channels + c])/in.dE;
         }
-        total_PEY += PEY[c-in.bound_channels]*in.dE;
+        total_PEY += PEY[c]-in.bound_channels*in.dE;
     }
     writeArray1D(in.min_energy, in.dE, in.continuum_channels, "data/PEY.dat", PEY);
     spacer(RESET);
