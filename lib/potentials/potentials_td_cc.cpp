@@ -62,7 +62,7 @@ std::function<hermitian_matrix(double, double)> hybridPotential(const inputs& in
 // gets all potentials
 void potentials_from_file::getPotentials(const inputs& in) {
     for (int c = 0; c < in.bound_channels+in.residual_channels; c++) {
-        readArray1D(in.pot_read_from_file + "_" + std::to_string(c) + ".dat", potentials[c]);
+        readArray1D("data/" + in.pot_read_from_file + "_" + std::to_string(c) + ".dat", potentials[c]);
     }
 }
 // generates interpolators for all potentials
@@ -80,8 +80,8 @@ std::vector<spline_interp> potentials_from_file::interpPotentials(const inputs& 
 void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
     std::vector temp(in.residual_channels, std::vector<std::complex<double>>(in.continuum_channels_coarse));
     for (int c = 0; c < in.residual_channels; c++) {
-        readComplexArray1D(in.pot_read_from_file + "_0_" + std::to_string(c+in.bound_channels) + ".dat",
-            temp[c], in.continuum_channels_coarse);
+        readComplexArray1D("data/" + in.pot_read_from_file + "_0_" +
+            std::to_string(c+in.bound_channels) + ".dat", temp[c], in.continuum_channels_coarse);
     }
     const double dE_coarse = (in.max_energy - in.min_energy)/(in.continuum_channels_coarse-1);
     std::vector<double> grid(in.continuum_channels_coarse);
@@ -112,7 +112,7 @@ void couplings_from_file::couplingsFromFileCtoC(const inputs& in) {
         std::vector<std::complex<double>>(in.continuum_channels*in.continuum_channels)));
     for (int c1 = 0; c1 < in.residual_channels; c1++) {
         for (int c2 = c1+1; c2 < in.residual_channels; c2++) {
-            readComplexArray1D(in.pot_read_from_file + "_" + std::to_string(c1+in.bound_channels) +
+            readComplexArray1D("data/" + in.pot_read_from_file + "_" + std::to_string(c1+in.bound_channels) +
                 "_" + std::to_string(c2+in.bound_channels) + ".dat", temp[c1][c2-1],
                 in.continuum_channels*in.continuum_channels);
         }
