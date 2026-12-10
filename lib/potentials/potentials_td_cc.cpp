@@ -86,7 +86,7 @@ void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
     const double dE_coarse = (in.max_energy - in.min_energy)/(in.continuum_channels_coarse-1);
     std::vector<double> grid(in.continuum_channels_coarse);
     #pragma omp parallel for default(none) shared(in, grid, dE_coarse)
-    for (int i = 0; i < in.space_grid_coarse; i++) {
+    for (int i = 0; i < in.continuum_channels_coarse; i++) {
         grid[i] = in.min_energy + i * dE_coarse;
     }
     std::vector temp_real(in.residual_channels, std::vector<double>(in.continuum_channels_coarse));
