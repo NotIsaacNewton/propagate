@@ -9,6 +9,7 @@
 #include <map>
 #include <unordered_map>
 #include <memory>
+#include <print>
 #include "wavepackets.h"
 #include "file_tools.h"
 #include "interpolate_1d.h"
@@ -115,6 +116,14 @@ std::function<void(double, fftw_complex)> diagonalizeState(const inputs& in, con
             } else {
                 H.c_herm(i, j) = T;
             }
+        }
+    }
+    // NOTE: temporary for debugging
+    for (int j = 0; j < H.N; ++j) {
+        for (int i = 0; i <= j; ++i) {
+            if (const auto z = H(i, j); !std::isfinite(z.real()) || !std::isfinite(z.imag())) {
+                std::print("Invalid H({}, {}) = ({}, {})\n", i, j, z.real(), z.imag());
+                }
         }
     }
     // prep diagonalization variables
