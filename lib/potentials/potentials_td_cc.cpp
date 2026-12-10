@@ -78,7 +78,7 @@ std::vector<spline_interp> potentials_from_file::interpPotentials(const inputs& 
 
 // grabs all b-c dipole couplings into hermitian_matrix coup
 void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
-    std::vector temp(in.residual_channels, std::vector<std::complex<double>>(in.continuum_channels));
+    std::vector temp(in.residual_channels, std::vector<std::complex<double>>(in.continuum_channels_coarse));
     for (int c = 0; c < in.residual_channels; c++) {
         readComplexArray1D(in.pot_read_from_file + "_0_" + std::to_string(c+in.bound_channels) + ".dat",
             temp[c], in.continuum_channels_coarse);
