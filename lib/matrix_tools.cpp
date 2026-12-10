@@ -22,8 +22,12 @@ void diagonalizeHermitianMatrix(const hermitian_matrix& H, std::vector<double>& 
     }
     lapack_int m = 0;
     // NOTE: temp debug check
-    if (LAPACKE_zhe_nancheck(LAPACK_COL_MAJOR, 'U', H.N, A.data(), H.N)) {
-        std::print("Packed matrix A contains NaN values.\n");
+    for (lapack_int j = 0; j < H.N; ++j) {
+        for (lapack_int i = 0; i <= j; ++i) {
+            if (const auto z = H(i, j); !std::isfinite(z.real()) || !std::isfinite(z.imag())) {
+                throw std::runtime_error(std::format("NaN/Inf in Hamiltonian H({}, {})", i, j));
+                }
+        }
     }
     // call ZHEEVR
     const lapack_int info = LAPACKE_zheevr(
