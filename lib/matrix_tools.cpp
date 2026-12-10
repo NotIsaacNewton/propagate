@@ -24,8 +24,16 @@ void diagonalizeHermitianMatrix(const hermitian_matrix& H, std::vector<double>& 
     // NOTE: temp debug check
     for (lapack_int j = 0; j < H.N; ++j) {
         for (lapack_int i = 0; i <= j; ++i) {
-            if (const auto z = H(i, j); !std::isfinite(z.real()) || !std::isfinite(z.imag())) {
-                throw std::runtime_error(std::format("NaN/Inf in Hamiltonian H({}, {})", i, j));
+            if (const auto z = H(i, j);
+                !std::isfinite(z.real()) || !std::isfinite(z.imag())) {
+                #pragma omp critical
+                {
+                    std::print(
+                        "NaN/Inf in Hamiltonian H({}, {}) = ({}, {})\n",
+                        i, j, z.real(), z.imag()
+                    );
+                }
+                return;
                 }
         }
     }
@@ -48,9 +56,8 @@ void diagonalizeHermitianMatrix(const hermitian_matrix& H, std::vector<double>& 
         isuppz.data()
     );
     if (info != 0) {
-        throw std::runtime_error(
-            std::format("ZHEEVR failed with info={}", info)
-        );
+        #pragma omp critical
+        { std::print("ZHEEVR failed with info={}\n", info); }
     }
 }
 
