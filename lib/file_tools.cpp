@@ -157,15 +157,13 @@ void writeArray2D(const std::string& file, const std::vector<std::vector<double>
 
 // reads from file to 1D complex array
 void readComplexArray1D(const std::string& file, std::vector<std::complex<double>>& array, const int& length) {
-    if (std::ifstream read(file, std::ios::binary); read.is_open()) {
-        std::vector temp(length, std::vector<double>(2));
+    if (std::ifstream read(file); read.is_open()) {
         for (int i=0; i<length; i++) {
-            read.read(reinterpret_cast<char*>(temp[i].data()), 2 * sizeof(double));
+            double real, imag;
+            read >> real >> imag;
+            array[i] = std::complex{real, imag};
         }
         read.close();
-        for (int i=0; i<length; i++) {
-            array[i] = std::complex{temp[i][0], temp[i][1]};
-        }
     } else {
         std::cerr << "Failed to open " << file << "." << "\n";
     }
