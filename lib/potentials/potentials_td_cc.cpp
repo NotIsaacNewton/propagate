@@ -104,8 +104,8 @@ void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
     for (int r = 0; r < in.residual_channels; r++) {
         for (int c = 0; c < in.continuum_channels; c++) {
             coup(0,in.bound_channels+r*in.continuum_channels+c) =
-            {interps[2*r].interp_threaded(in.min_energy + c*in.dE),
-                interps[2*r+1].interp_threaded(in.min_energy + c*in.dE)};
+            {interps[2*r].interp_threaded(in.min_energy + c*in.dE)*in.dE,
+                interps[2*r+1].interp_threaded(in.min_energy + c*in.dE)*in.dE};
         }
     }
 }
