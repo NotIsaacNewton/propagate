@@ -132,7 +132,10 @@ void propagateTDCCDense(const inputs& in, const std::string& data) {
     progressBar(GREEN, 0);
     for (int t = 0; t < in.time_grid; t++) {
         // print completion % to console
-        !((t+1) % (in.time_grid / 10)) ? progressBar(GREEN, 100*(t+1)/in.time_grid) : reset();
+        if ((t+1) % (in.time_grid / 10) == 0) {
+            progressBar(GREEN, 100*(t+1)/in.time_grid);
+            std::cout << std::flush;
+        }
         // write lines in output buffer
         writeOutputCC(psi, t, in, buffer);
         // propagate for one tick
