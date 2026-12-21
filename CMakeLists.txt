@@ -85,8 +85,15 @@ file(GLOB_RECURSE PROPAGATE CONFIGURE_DEPENDS "${propagate}/*.cpp")
 file(GLOB_RECURSE POTENTIAL CONFIGURE_DEPENDS "${potential}/*.cpp")
 file(GLOB_RECURSE WAVEPACKET CONFIGURE_DEPENDS "${wavepacket}/*.cpp")
 
-# compile with optimizations + extra HPC definition
-target_compile_options(LIB PUBLIC -O3 -march=native)
+# compile with optimizations + extra HPC definitions
+if(BUILD_HPC)
+    set(ARCH_FLAGS -mavx2)
+elseif(BUILD_INTEL)
+    set(ARCH_FLAGS -march=native)
+else()
+    set(ARCH_FLAGS -march=native)
+endif()
+target_compile_options(LIB PUBLIC -O3 ${ARCH_FLAGS})
 if(LAPACK_DEFINITIONS)
     target_compile_definitions(LIB PUBLIC ${LAPACK_DEFINITIONS})
 endif()
