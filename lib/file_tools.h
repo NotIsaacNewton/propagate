@@ -53,6 +53,8 @@ struct inputs {
     std::string run_type;
     double min_energy;
     double max_energy;
+    double min_energy_coarse;
+    double max_energy_coarse;
     double dE;
     int bound_channels;
     int residual_channels;

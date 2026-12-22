@@ -176,7 +176,7 @@ inputs::inputs(const std::string& file) {
     read.open(file);
     if (read.is_open()) {
         std::string strings[8];
-        double doubles[13];
+        double doubles[15];
         int ints[9];
         std::string line;
         int n = 0;
@@ -184,10 +184,10 @@ inputs::inputs(const std::string& file) {
             std::istringstream readline(line);
             if (n < 8) {
                 readline >> strings[n];
-            } else if (n < 21) {
+            } else if (n < 23) {
                 readline >> doubles[n-8];
             } else {
-                readline >> ints[n-21];
+                readline >> ints[n-23];
             }
             ++n;
         }
@@ -200,6 +200,8 @@ inputs::inputs(const std::string& file) {
             run_type = strings[3],
             min_energy = doubles[11],
             max_energy = doubles[12],
+            min_energy_coarse = doubles[13],
+            max_energy_coarse = doubles[14],
             bound_channels = ints[5],
             residual_channels = ints[6],
             continuum_channels = ints[7],

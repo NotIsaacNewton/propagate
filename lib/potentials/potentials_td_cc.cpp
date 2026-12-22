@@ -83,11 +83,11 @@ void couplings_from_file::couplingsFromFileBtoC(const inputs& in) {
         readComplexArray1D("data/" + in.pot_read_from_file + "_0_" +
             std::to_string(c+in.bound_channels) + ".dat", temp[c], in.continuum_channels_coarse);
     }
-    const double dE_coarse = (in.max_energy - in.min_energy)/(in.continuum_channels_coarse-1);
+    const double dE_coarse = (in.max_energy_coarse - in.min_energy_coarse)/(in.continuum_channels_coarse-1);
     std::vector<double> grid(in.continuum_channels_coarse);
     #pragma omp parallel for default(none) shared(in, grid, dE_coarse)
     for (int i = 0; i < in.continuum_channels_coarse; i++) {
-        grid[i] = in.min_energy + i * dE_coarse;
+        grid[i] = in.min_energy_coarse + i * dE_coarse;
     }
     std::vector temp_real(in.residual_channels, std::vector<double>(in.continuum_channels_coarse));
     std::vector temp_imag(in.residual_channels, std::vector<double>(in.continuum_channels_coarse));
