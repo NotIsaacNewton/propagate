@@ -85,6 +85,7 @@ int main(const int argc, const char* argv[]) {
 
     // spacer
     spacerThick(RESET);
+    std::cout << std::flush;
 
     // propagate wf
     if (propTD) {

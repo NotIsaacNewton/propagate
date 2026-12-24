@@ -130,9 +130,10 @@ void propagateTDCCDense(const inputs& in, const std::string& data) {
     std::cout << "Propagating...\n";
     // propagation loop
     progressBar(GREEN, 0);
+    std::cout << std::flush;
     for (int t = 0; t < in.time_grid; t++) {
         // print completion % to console
-        if ((t+1) % (in.time_grid / 10) == 0) {
+        if ((t+1) % (in.time_grid / 100) == 0) {
             progressBar(GREEN, 100*(t+1)/in.time_grid);
             std::cout << std::flush;
         }

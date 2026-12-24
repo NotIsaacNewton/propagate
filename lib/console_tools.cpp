@@ -27,17 +27,15 @@ void spacerChain(const std::string& color) {
 }
 // progress bar builder
 std::string makeBar(const int progress) {
-    std::string bar = "(";
-    for (int i = 0; i < progress; i+=2) {
-        bar += '=';
+    const int fill = progress * 72 / 100;
+    std::string bar = "|";
+    for (int i = 0; i < fill; i+=1) {
+        bar += "░";
     }
-    if (progress != 100) {
-        bar += ">>   ";
+    for (int i = 0; i < 72 - fill; i+=1) {
+        bar += "·";
     }
-    for (int i = 10; i < 100 - progress; i+=2) {
-        bar += ' ';
-    }
-    bar += ") " + std::to_string(progress) + "%";
+    bar += "| " + std::to_string(progress) + "%";
     return bar;
 }
 // simple progress bar
