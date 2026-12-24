@@ -1,6 +1,5 @@
-//
-// Created by Arian Dovald on 6/23/25.
-//
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 
 #ifndef PROPAGATE_H
 #define PROPAGATE_H
