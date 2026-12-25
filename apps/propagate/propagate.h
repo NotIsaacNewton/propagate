@@ -21,7 +21,7 @@ void definePotentialOperator(const inputs& in, fftw_complex *op, const std::stri
 void reshapePotential(const inputs& in, std::vector<double> potential);
 
 // calculates free-particle operator based on general values and outputs to op
-void defineKineticOperator(const inputs& in, fftw_complex *op, bool imProp);
+void defineKineticOperator(const inputs& in, fftw_complex *op, bool imProp, double alpha);
 
 // potential energy exponential operator
 void applyPotentialOperator(int gridpoints, fftw_complex *psi, const fftw_complex *V);
@@ -29,7 +29,7 @@ void applyPotentialOperator(int gridpoints, fftw_complex *psi, const fftw_comple
 // kinetic energy exponential operator
 void applyKineticOperator(int gridpoints, fftw_complex *psi, const fftw_complex *T);
 // kinetic energy exponential operator with coefficient alpha
-void applyKineticOperatorCoeff(int gridpoints, fftw_complex *psi, const fftw_complex *T,
+void applyKineticOperatorCoeff(int gridpoints, fftw_complex *psi, const fftw_complex*,
     double alpha, double dx, double dt);
 
 // output to file

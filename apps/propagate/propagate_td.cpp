@@ -70,7 +70,7 @@ fftwResources fftwPrepTD(const inputs& in, fftw_complex *psi, const std::string&
     // define only kinetic term since potential is defined at each time step
     const auto V = fftw_alloc_complex(in.space_grid);
     const auto T = fftw_alloc_complex(in.space_grid);
-    defineKineticOperator(in, T, false);
+    defineKineticOperator(in, T, false, 1);
     // return fftwResources
     return fftwResources{
         .fft_ptr = std::move(fft_ptr), .ifft_ptr = std::move(ifft_ptr),

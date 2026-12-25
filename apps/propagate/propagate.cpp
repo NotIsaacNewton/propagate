@@ -86,13 +86,13 @@ void definePotentialOperator(const inputs& in, fftw_complex *op, const std::stri
 }
 
 // calculates free-particle operator based on general values and outputs to op
-void defineKineticOperator(const inputs& in, fftw_complex *op, const bool imProp) {
+void defineKineticOperator(const inputs& in, fftw_complex *op, const bool imProp, const double alpha) {
     const std::vector<double> mom = psquared(in.space_grid, in.dx);
     if (imProp) {
         // imaginary propagation
-        #pragma omp parallel for default(none) shared(mom, in, op)
+        #pragma omp parallel for default(none) shared(mom, in, op, alpha)
         for (int i = 0; i < in.space_grid; i++) {
-            op[i][0] = exp(-in.dt * mom[i] / 2);
+            op[i][0] = exp(-alpha * in.dt * mom[i] / 2);
             op[i][1] = 0;
         }
     } else {
@@ -134,7 +134,7 @@ void applyKineticOperator(const int gridpoints, fftw_complex *psi, const fftw_co
     }
 }
 // applies kinetic energy exponential operator to psi with coefficient alpha
-void applyKineticOperatorCoeff(const int gridpoints, fftw_complex *psi, const fftw_complex *T, const double alpha,
+void applyKineticOperatorCoeff(const int gridpoints, fftw_complex *psi, const fftw_complex*, const double alpha,
     const double dx, const double dt) {
     const double scale = 2 * std::numbers::pi / (gridpoints * dx);
     const double shift = -std::numbers::pi / dx;
@@ -184,7 +184,7 @@ fftwResources fftwPrep(const inputs& in, fftw_complex *psi, const std::string& d
     const auto V = fftw_alloc_complex(in.space_grid);
     const auto T = fftw_alloc_complex(in.space_grid);
     definePotentialOperator(in, V, potfile, imProp);
-    defineKineticOperator(in, T, imProp);
+    defineKineticOperator(in, T, imProp, 1);
     // return fftwResources
     return fftwResources{
         .fft_ptr = std::move(fft_ptr), .ifft_ptr = std::move(ifft_ptr),

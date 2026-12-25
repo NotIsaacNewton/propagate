@@ -142,7 +142,7 @@ fftwResourcesCC fftwPrepTDCC(const inputs& in, const std::vector<fftw_complex*>&
     }
     fftw_export_wisdom_to_filename(wisdomfile.c_str());
     const auto T = fftw_alloc_complex(in.space_grid);
-    defineKineticOperator(in, T, false);
+    defineKineticOperator(in, T, false, 1/918.576);
     return fftwResourcesCC{
         .fft_ptrs = std::move(fft_ptrs),
         .ifft_ptrs = std::move(ifft_ptrs),
