@@ -97,9 +97,9 @@ void defineKineticOperator(const inputs& in, fftw_complex *op, const bool imProp
         }
     } else {
         // real propagation
-        #pragma omp parallel for default(none) shared(mom, in, op)
+        #pragma omp parallel for default(none) shared(mom, in, op, alpha)
         for (int i = 0; i < in.space_grid; i++) {
-            const double phase = in.dt * mom[i] / 2;
+            const double phase = alpha * in.dt * mom[i] / 2;
             op[i][0] = cos(phase);
             op[i][1] = -sin(phase);
         }
