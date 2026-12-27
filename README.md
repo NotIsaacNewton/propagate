@@ -1,4 +1,4 @@
-# <u>propagate</u>
+# <u>propagate</u> [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 1D TDSE close-coupling Strang split-operator FFT wavepacket propagation program, used for dynamical quantum calculations. A small variety of propagation options is included.
 
 ---
@@ -36,5 +36,3 @@ For ARM64 processors,
 cmake -B build
 cmake --build build
 ```
-
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
