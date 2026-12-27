@@ -31,7 +31,7 @@ void applyPotentialOperatorDense(const inputs& in, const int tick,
             hermitian_matrix H = potential(i*in.dx + in.initial_pos, (tick+0.5)*in.dt + in.initial_t);
             for (int c1 = 0; c1 < in.channels; c1++) {
                 for (int c2 = c1+1; c2 < in.channels; c2++) {
-                    H(c1, c2) *= (in.initial_pos + i*in.dx)*electricField(in.initial_t + (tick + 0.5)*in.dt,
+                    H(c1, c2) *= electricField(in.initial_t + (tick + 0.5)*in.dt,
                         in.pot_position_1, in.pot_position_2, in.strength_1, in.strength_2);
                 }
             }
