@@ -6,6 +6,7 @@
 #include <iostream>
 #include <memory>
 #include <cmath>
+#include <stdexcept>
 #include "fftw_complex_tools.h"
 
 // scales entire array by a scalar
@@ -172,4 +173,30 @@ std::complex<double> operator*(const std::complex<double>& std, const double(&ff
 // adds two fftw_complex
 std::complex<double> fftw_complex_add(const fftw_complex& a, const fftw_complex& b) {
     return {a[0] + b[0], a[1] + b[1]};
+}
+
+// creates fftw plan using wisdom when available, or falls back to FFTW_MEASURE (preserving input array)
+fftw_plan fftwTryWisdom(const int gridpoints, fftw_complex* array, const int sign) {
+    // try to create a plan using wisdom
+    fftw_plan plan = fftw_plan_dft_1d(gridpoints, array, array, sign, FFTW_MEASURE | FFTW_WISDOM_ONLY);
+    if (plan) { return plan; }
+    // if not the above, first preserve the original array
+    std::vector<double> save(static_cast<std::size_t>(2) * gridpoints);
+    for (int i = 0; i < gridpoints; i++) {
+        save[2*i]     = array[i][0];
+        save[2*i + 1] = array[i][1];
+    }
+    // then use FFTW_MEASURE to plan
+    plan = fftw_plan_dft_1d(gridpoints, array, array, sign, FFTW_MEASURE);
+    // and restore the original array to the original memory
+    for (int i = 0; i < gridpoints; i++) {
+        array[i][0] = save[2*i];
+        array[i][1] = save[2*i + 1];
+    }
+    // check for error
+    if (!plan) {
+        throw std::runtime_error("FFTW failed to create a plan");
+    }
+    // return plan
+    return plan;
 }

@@ -131,11 +131,11 @@ fftwResourcesCC fftwPrepTDCC(const inputs& in, const std::vector<fftw_complex*>&
     std::vector<std::unique_ptr<fftw_complex, void(*)(void*)>> V_d;
     for (int c = 0; c < in.bound_channels + in.residual_channels*in.continuum_channels; c++) {
         fft_ptrs.emplace_back(
-            fftw_plan_dft_1d(in.space_grid, psi[c], psi[c], FFTW_FORWARD, FFTW_MEASURE),
+            fftwTryWisdom(in.space_grid, psi[c], FFTW_FORWARD),
             &fftw_destroy_plan
         );
         ifft_ptrs.emplace_back(
-            fftw_plan_dft_1d(in.space_grid, psi[c], psi[c], FFTW_BACKWARD, FFTW_MEASURE),
+            fftwTryWisdom(in.space_grid, psi[c], FFTW_BACKWARD),
             &fftw_destroy_plan
         );
         V_d.emplace_back(fftw_alloc_complex(in.space_grid), fftw_free);
@@ -148,10 +148,7 @@ fftwResourcesCC fftwPrepTDCC(const inputs& in, const std::vector<fftw_complex*>&
         .ifft_ptrs = std::move(ifft_ptrs),
         .Tp = std::unique_ptr<fftw_complex, void(*)(void*)>(T, fftw_free),
         .V_d = std::move(V_d),
-        .V_c = std::vector(in.space_grid, std::vector(
-            in.bound_channels + in.residual_channels*in.continuum_channels,
-            std::vector<coupling>(in.bound_channels + in.residual_channels*in.continuum_channels
-                )))
+        .V_c = std::vector(in.space_grid, std::vector(in.channels, std::vector<coupling>(in.channels)))
     };
 }
 

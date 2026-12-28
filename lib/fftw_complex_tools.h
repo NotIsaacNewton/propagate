@@ -64,4 +64,7 @@ std::complex<double> operator*(const std::complex<double>& std, const double(&ff
 // adds two fftw_complex
 std::complex<double> fftw_complex_add(const fftw_complex& a, const fftw_complex& b);
 
+// creates fftw plan using wisdom when available, or falls back to FFTW_MEASURE (preserving input array)
+fftw_plan fftwTryWisdom(int gridpoints, fftw_complex* array, int sign);
+
 #endif //FFTW_COMPLEX_TOOLS_H
