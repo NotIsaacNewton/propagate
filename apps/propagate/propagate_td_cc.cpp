@@ -189,7 +189,7 @@ void writeOutputCC(const std::vector<fftw_complex*>& psi, const int t, const inp
 }
 
 // calculate and save PEY to file
-void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in) {
+void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in, const std::string& data) {
     std::vector<double> PEY(in.continuum_channels);
     double total_PEY = 0;
     for (int c = 0; c < in.continuum_channels; c++) {
@@ -198,7 +198,7 @@ void savePEY(const std::vector<fftw_complex*>& psi, const inputs& in) {
         }
         total_PEY += PEY[c]*in.dE;
     }
-    writeArray1D(in.min_energy, in.dE, in.continuum_channels, "data/PEY.dat", PEY);
+    writeArray1D(in.min_energy, in.dE, in.continuum_channels, data + "/PEY.dat", PEY);
     spacer(RESET);
     std::print("{}——> PEY saved! Total yield is {}{}{}\n", GRAY, YELLOW, total_PEY, RESET);
 }

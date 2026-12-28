@@ -215,5 +215,5 @@ void propagateTDCCLRBM02(const inputs& in, const std::string& data) {
     std::cout << RED << "Check norm:\n" << RESET;
     std::print("The final norm is {}\n", mag);
     // save PEY
-    savePEY(psi, in);
+    savePEY(psi, in, data);
 }
