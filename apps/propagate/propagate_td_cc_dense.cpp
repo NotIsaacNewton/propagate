@@ -105,11 +105,6 @@ void propagateTDCCDense(const inputs& in, const std::string& data) {
         ifft[c] = ifft_ptrs[c].get();
     }
     fftw_complex* T = Tp.get();
-    // write to psi again *after* FFTW_MEASURE is done (fftw planning can overwrite arrays)
-    psip = getWavepacketCC(in, data); // vector of pointers
-    for (int c = 0; c < in.channels; c++) {
-        psi[c] = psip[c].get();
-    }
     // get potential
     auto potential = buildPotentialTDCC(in);
     // scale for normalizing fft result
