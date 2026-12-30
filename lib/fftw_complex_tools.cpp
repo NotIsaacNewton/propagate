@@ -34,9 +34,9 @@ void fftw_complex_array_to_file(const double& start, const int& size, const doub
 
 void fftw_complex_func_to_array(const double& start, const int& size, const double& width,
     const std::function<void(double, fftw_complex)>& function, fftw_complex *out) {
-    fftw_complex temp;
-    #pragma omp parallel for default(none) shared(size, width, function, out, start, temp)
+    #pragma omp parallel for default(none) shared(size, width, function, out, start)
     for (int i = 0; i < size; i++) {
+        fftw_complex temp;
         function(i*width + start, temp);
         out[i][0] = temp[0];
         out[i][1] = temp[1];

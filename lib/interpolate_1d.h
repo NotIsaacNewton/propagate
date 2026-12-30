@@ -142,7 +142,7 @@ inline double spline_interp::rawinterp(const int jl, const double x) const {
     if (h == 0.0) throw "bad input to spline interpolation routine";
     const double a = (xx[khi]-x)/h;
     const double b = (x-xx[klo])/h;
-    const double y = a*yy[klo] + b*yy[khi] + ((a*a*a-a)*y2[klo] + (b*b*b-b)*y2[khi])/6.0;
+    const double y = a*yy[klo] + b*yy[khi] + ((a*a*a-a)*y2[klo] + (b*b*b-b)*y2[khi])*(h*h)/6.0;
     return y;
 }
 
