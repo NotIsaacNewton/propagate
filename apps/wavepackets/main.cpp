@@ -35,6 +35,7 @@ int main(const int argc, char* argv[]) {
 
     // spacer
     spacerChunky(BLUE);
+    std::cout << std::flush;
 
     // read input file
     const inputs in(inputfile);
@@ -65,6 +66,7 @@ int main(const int argc, char* argv[]) {
     std::print("{}Wavepacket written!\n", GREEN);
     spacerChunky(BLUE);
     std::print("{}Execution time: {} seconds\n\n", BLUE, sec.count());
+    std::cout << std::flush;
 
     return 0;
 }

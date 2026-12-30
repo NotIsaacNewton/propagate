@@ -19,6 +19,12 @@ void applyPotentialOperatorDense(const inputs& in, const int tick,
     const std::function<hermitian_matrix(double,double)>& potential, const std::vector<fftw_complex*>& psi,
     const bool save, std::vector<std::vector<double>>& eigenvalues,
     std::vector<std::vector<lapack_complex_double>>& eigenvectors, std::vector<std::vector<lapack_int>>& isuppz) {
+    // DEBUG: write transition dipole magnitudes to a file
+    std::vector<double> temp(in.continuum_channels);
+    for (int c = 0; c < in.continuum_channels; c++) {
+        temp[c] = std::abs(potential(in.dx + in.initial_pos, (tick+0.5)*in.dt + in.initial_t)(0,c));
+    }
+    writeArray1D(in.min_energy, in.dE, in.continuum_channels, "dipole_debug.dat", temp);
     // parallel over the spatial grid
     #pragma omp parallel default(none) shared(in, tick, potential, psi, save, eigenvalues, eigenvectors, isuppz)
     {
